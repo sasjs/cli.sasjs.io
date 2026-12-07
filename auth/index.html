@@ -977,6 +977,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#viya-client-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Viya client credentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sasjs-auth-login" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1926,6 +1937,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#viya-client-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Viya client credentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#sasjs-auth-login" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2050,7 +2072,7 @@
 </ul>
 <p>The <code>sasjs auth</code> command has two modes:</p>
 <ul>
-<li><code>sasjs auth</code> (no subcommand) - an alias for <code>sasjs add cred</code> (client/secret + authorisation code flow).  It is integrated also into the <code>sasjs add</code> command (for adding a new target).</li>
+<li><code>sasjs auth</code> (no subcommand) - an alias for <code>sasjs add cred</code>. For Viya, choose the default authorisation-code flow or the client-credentials grant. It is also integrated into <code>sasjs add</code> (for adding a new target).</li>
 <li><code>sasjs auth login</code> - authenticate with a regular <strong>SAS username and password</strong>, without needing a registered client/secret (Viya only).  See <a href="#sasjs-auth-login">below</a>.</li>
 </ul>
 <h2 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h2>
@@ -2065,6 +2087,7 @@
 <p>Additional arguments may include:</p>
 <ul>
 <li><code>--target</code> (alias <code>-t</code>) - the target environment in which to deploy the services. If not specified, the <code>defaultTarget</code> will be used, as defined in <code>sasjsconfig.json</code>. The target can exist either in the local project configuration or in the global <code>.sasjsrc</code> file.</li>
+<li><code>--grant-type</code> - for a Viya target, select <code>authorization_code</code> or <code>client_credentials</code>. The default is <code>authorization_code</code>.</li>
 <li><code>--insecure</code> (alias <code>-i</code>) - accept a TLS certificate that cannot be verified while obtaining the token, for estates with self-signed certificates or an incomplete chain. It is not saved: later commands still validate the certificate unless the target sets <a href="/sasjsconfig.html#httpsAgentOptions">httpsAgentOptions</a> - see <a href="#tls-config">TLS Config</a>. Applied from CLI 6.4.6; earlier releases accept the flag and ignore it.</li>
 </ul>
 <h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
@@ -2074,20 +2097,30 @@
 <h2 id="server-type">Server Type<a class="headerlink" href="#server-type" title="Permanent link">&para;</a></h2>
 <p>The authentication approach taken will depend on the <a href="/sasjsconfig.html#targets_items_anyOf_i0_serverType">serverType</a> (SASVIYA, SAS9 or SASJS).</p>
 <h3 id="sas-viya-authentication">SAS Viya Authentication<a class="headerlink" href="#sas-viya-authentication" title="Permanent link">&para;</a></h3>
-<p>There are two ways to authenticate with SAS Viya:</p>
+<p>There are three ways to authenticate with SAS Viya:</p>
 <ol>
 <li><strong><code>sasjs auth login</code></strong> (recommended for developers) - sign in with your regular SAS username and password.  No client/secret is needed.  See <a href="#sasjs-auth-login">sasjs auth login</a> below.</li>
-<li><strong><code>sasjs auth</code></strong> (client/secret) - an administrator provides a CLIENT and SECRET with the <code>authorization_code</code> grant type.  See <a href="/faq/#how-can-i-obtain-a-viya-client-and-secret">how to obtain a Viya client and secret</a>.  This remains the recommended approach for CI pipelines.</li>
+<li><strong>Authorisation code</strong> - <code>sasjs auth</code> uses a registered client and an interactive user authorisation. See <a href="/faq/#how-can-i-obtain-a-viya-client-and-secret">how to obtain a Viya client and secret</a>.</li>
+<li><strong>Client credentials</strong> - <code>sasjs auth --grant-type client_credentials</code> uses a registered client identity without an interactive user sign-in. See <a href="#viya-client-credentials">client credentials</a> below.</li>
 </ol>
-<p>After you provide the client / secret, you are given a link which you must click to obtain the authorisation code.  Be sure to select any scopes (such as openid) if presented.</p>
-<p>Once you provide the authorisation code, the ACESS_TOKEN and REFRESH_TOKEN are saved and used for further connection requests.  If the ACCESS_TOKEN expires (by default after 12 hours) the REFRESH_TOKEN will be used automatically to update, until it also expires (by default after 30 days).  At this point, you will need to run <code>sasjs auth</code> once again.</p>
+<p>For the authorisation-code flow, after you provide the client and secret, you are given a link which you must click to obtain the authorisation code. Be sure to select any scopes (such as openid) if presented.</p>
+<p>Once you provide the authorisation code, the ACCESS_TOKEN and REFRESH_TOKEN are saved and used for further connection requests. If the ACCESS_TOKEN expires (by default after 12 hours) the REFRESH_TOKEN will be used automatically to update it, until it also expires (by default after 30 days). At this point, you will need to run <code>sasjs auth</code> once again.</p>
+<h3 id="viya-client-credentials">Viya client credentials<a class="headerlink" href="#viya-client-credentials" title="Permanent link">&para;</a></h3>
+<p>Available from CLI 10.11.0, this grant is intended for unattended automation, including CI pipelines. Ask your Viya administrator for a registered client ID and secret that are allowed to use the <code>client_credentials</code> grant and have the permissions needed for the intended operations. An appropriate compute context must also be available for SAS execution.</p>
+<p>For an existing Viya target, run:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sasjs<span class="w"> </span>auth<span class="w"> </span>-t<span class="w"> </span>viya<span class="w"> </span>--grant-type<span class="w"> </span>client_credentials
+</span></code></pre></div>
+<p>This is equivalent to <code>sasjs add cred -t viya --grant-type client_credentials</code>. The CLI prompts for the client ID and secret, obtains a token without a browser or authorisation code, and saves the grant and credentials for subsequent commands. When creating a target interactively, <code>sasjs add --grant-type client_credentials</code> selects the same grant for its authentication step.</p>
+<p>For non-interactive setup, supply both <code>CLIENT</code> and <code>SECRET</code> through your CI secret manager as environment variables, then run the same command. The client ID and secret must come from the same source; an incomplete pair is not combined with a different credential store. Do not put secrets in commands, logs or source control.</p>
+<p>For local targets the command writes <code>CLIENT</code>, <code>SECRET</code>, <code>GRANT_TYPE=client_credentials</code> and the access token to <code>.env.&lt;target&gt;</code>; for global targets it saves them in the target's <code>authConfig</code> in <code>~/.sasjsrc</code>. Protect these files and do not commit them. The CLI obtains new client tokens as needed rather than relying on a user refresh token.</p>
+<p>The token represents the OAuth client, not the person who set it up. Resource permissions and ownership, and the compute run-as identity, depend on the Viya configuration. A client that can obtain a token may still lack access to a folder or compute context; ask your administrator to grant the necessary access.</p>
 <h3 id="sasjs-auth-login">sasjs auth login<a class="headerlink" href="#sasjs-auth-login" title="Permanent link">&para;</a></h3>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>This flow uses the OAuth2 <em>resource owner password credentials</em> grant, which is deprecated in OAuth 2.1.  It is intended for dev/demo estates where obtaining a registered client/secret is impractical.  For CI pipelines and production use, use a properly registered client/secret (via <code>sasjs auth</code>).</p>
 </div>
 <p>The <code>sasjs auth login</code> command authenticates against a SAS Viya target using a regular SAS username and password - <strong>no registered OAuth client/secret is required</strong>.  It uses the password grant against the built-in, secret-less <code>sas.cli</code> public client (the same client used by the official SAS Viya CLI), and the resulting token carries full user impersonation.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sasjs auth login -t myviyatarget
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sasjs auth login -t myviyatarget
 </span></code></pre></div>
 <p>Additional arguments may include:</p>
 <ul>
@@ -2097,12 +2130,12 @@
 <p>You will be prompted for your username and password (the password input is masked).  The password is <strong>never stored</strong> - it is exchanged directly for an ACCESS_TOKEN / REFRESH_TOKEN pair, which is verified (against <code>/identities/users/@currentUser</code>) and then persisted exactly as with the regular <code>sasjs auth</code> flow (<code>.env.[target name]</code> for local targets, <code>~/.sasjsrc</code> for global targets).</p>
 <p>All authenticated commands (<code>sasjs run</code>, <code>sasjs deploy</code>, <code>sasjs job execute</code>, <code>sasjs flow</code>, <code>sasjs fs</code>, <code>sasjs request</code>, <code>sasjs context</code>, <code>sasjs folder</code>, <code>sasjs test</code>) then work exactly as before - no client/secret is ever needed.</p>
 <p>Example:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sasjs<span class="w"> </span>auth<span class="w"> </span>login<span class="w"> </span>-t<span class="w"> </span>viya
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># Username: viyademo01</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># Password: ********</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Logged in as viyademo01 (Viya Demo User)</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>sasjs<span class="w"> </span>run<span class="w"> </span>myprogram.sas<span class="w"> </span>-t<span class="w"> </span>viya
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sasjs<span class="w"> </span>auth<span class="w"> </span>login<span class="w"> </span>-t<span class="w"> </span>viya
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># Username: viyademo01</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Password: ********</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Logged in as viyademo01 (Viya Demo User)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>sasjs<span class="w"> </span>run<span class="w"> </span>myprogram.sas<span class="w"> </span>-t<span class="w"> </span>viya
 </span></code></pre></div>
 <h4 id="token-expiry-and-refresh">Token expiry and refresh<a class="headerlink" href="#token-expiry-and-refresh" title="Permanent link">&para;</a></h4>
 <p>The CLI automatically refreshes the access token using the stored refresh token (via the <code>sas.cli</code> client) whenever it is close to expiry - this works with or without a registered client/secret.  If the refresh token itself expires (or is rejected by the server), simply run <code>sasjs auth login -t &lt;target&gt;</code> again.</p>
@@ -2137,23 +2170,23 @@
 <h4 id="sasjs-runner">SASjs Runner<a class="headerlink" href="#sasjs-runner" title="Permanent link">&para;</a></h4>
 <p>SAS 9 operations require the use of a "runner" for executing the SAS code generated by the CLI.  For security, this runner is always stored in your home directory in metadata.</p>
 <p>To deploy the runner:</p>
-<div class="language-sas highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c">/* import the macros */</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">filename</span> mc url <span class="s">"https://raw.githubusercontent.com/sasjs/core/main/all.sas"</span>;
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nf">%inc</span> mc;
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c">/* create the runner */</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="k">filename</span> ft15f001 temp;
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>parmcards4;
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">%macro</span> sasjs_runner();
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">%if</span> <span class="nf">%symexist</span>(_webin_fileref) <span class="nb">%then</span> <span class="nb">%do</span>;
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="nf">%inc</span> <span class="nv">&amp;_webin_fileref</span>;
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="nb">%end</span>;
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">%mend</span> sasjs_runner;
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="nf">%sasjs_runner</span>()
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>;;;;
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="nf">%mm_createwebservice</span>(
-</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>  path=/User Folders/<span class="nv">&amp;sysuserid</span>/My Folder/sasjs,
-</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>  name=runner
-</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>)
+<div class="language-sas highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c">/* import the macros */</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="k">filename</span> mc url <span class="s">"https://raw.githubusercontent.com/sasjs/core/main/all.sas"</span>;
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nf">%inc</span> mc;
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c">/* create the runner */</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">filename</span> ft15f001 temp;
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>parmcards4;
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">%macro</span> sasjs_runner();
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">%if</span> <span class="nf">%symexist</span>(_webin_fileref) <span class="nb">%then</span> <span class="nb">%do</span>;
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nf">%inc</span> <span class="nv">&amp;_webin_fileref</span>;
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">%end</span>;
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nb">%mend</span> sasjs_runner;
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="nf">%sasjs_runner</span>()
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>;;;;
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="nf">%mm_createwebservice</span>(
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>  path=/User Folders/<span class="nv">&amp;sysuserid</span>/My Folder/sasjs,
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>  name=runner
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>)
 </span></code></pre></div>
 <h3 id="sasjs-server-authentication">SASJS Server Authentication<a class="headerlink" href="#sasjs-server-authentication" title="Permanent link">&para;</a></h3>
 <p>Authentication on SASjs Server is only necessary in <a href="https://server.sasjs.io/settings/#mode">server mode</a> (there is no authentication in desktop mode).  The default clientID is <code>clientID1</code>.</p>
@@ -2164,24 +2197,24 @@
 </blockquote>
 <p>It means that the webserver you are connecting to is misconfigured (certificate chain is incomplete) and did not include the intermediate certificate.</p>
 <p>To resolve, you may step through the following.  Replace "4gl.viyacloud.sas.com" with your own SAS server URL.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># 1. grap the logcertfile</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>4gl.viyacloud.sas.com:443<span class="w"> </span>-servername<span class="w"> </span>4gl.viyacloud.sas.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>logcertfile
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="c1"># 2. obtain the issuer URI</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>logcertfile<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"issuer"</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="c1"># 3. Fetch CRT from URI above</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="c1"># for this case, using "http://cacerts.digicert.com/DigiCertTLSRSASHA2562020CA1-1.crt"</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>curl<span class="w"> </span>--output<span class="w"> </span>intermediate.crt<span class="w"> </span>http://cacerts.digicert.com/DigiCertTLSRSASHA2562020CA1-1.crt
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># 4. extract intermediate.pem from the CRT file</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>intermediate.crt<span class="w"> </span>-out<span class="w"> </span>intermediate.pem<span class="w"> </span>-text
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># 1. grap the logcertfile</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span>4gl.viyacloud.sas.com:443<span class="w"> </span>-servername<span class="w"> </span>4gl.viyacloud.sas.com<span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>logcertfile
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="c1"># 2. obtain the issuer URI</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-in<span class="w"> </span>logcertfile<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span><span class="s2">"issuer"</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># 3. Fetch CRT from URI above</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="c1"># for this case, using "http://cacerts.digicert.com/DigiCertTLSRSASHA2562020CA1-1.crt"</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>curl<span class="w"> </span>--output<span class="w"> </span>intermediate.crt<span class="w"> </span>http://cacerts.digicert.com/DigiCertTLSRSASHA2562020CA1-1.crt
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="c1"># 4. extract intermediate.pem from the CRT file</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-inform<span class="w"> </span>DER<span class="w"> </span>-in<span class="w"> </span>intermediate.crt<span class="w"> </span>-out<span class="w"> </span>intermediate.pem<span class="w"> </span>-text
 </span></code></pre></div>
 <p>If you don't have a well-formed URI in step 3 above, you might try step 4 directly on the CRT if you are able to find it.  One option is to look in the browser (click the padlock) or check the filesystem - here is a possible location on a Viya platform:  <code>/opt/sas/viya/config/etc/SASSecurityCertificateFramework/tls/certs</code>.</p>
 <p>Further information on this topic is available in this StackOverflow thread: <a href="https://stackoverflow.com/a/60020493">https://stackoverflow.com/a/60020493</a></p>
 <p>Once you have the PEM file it can be added to the <a href="https://cli.sasjs.io/sasjsconfig.html#httpsAgentOptions">httpsAgentOptions configuration</a> as follows:</p>
 <p><img alt="intermediate certificate" decoding="async" height="169" loading="lazy" src="../img/intermediatepem.png" width="800" /></p>
 <p>For testing, if you are running internally and you trust the target server, you may consider the following property in your <code>sasjs/sasjsconfig.json</code> file to temporarily ignore the certificate errors.  However, this is not a recommended approach.</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="w">      </span><span class="nt">"httpsAgentOptions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">        </span><span class="nt">"allowInsecureRequests"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">      </span><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="w">      </span><span class="nt">"httpsAgentOptions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">        </span><span class="nt">"allowInsecureRequests"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">      </span><span class="p">}</span>
 </span></code></pre></div>
 <!-- cli-docs-ignore: --output (curl flag in the TLS example) -->
 

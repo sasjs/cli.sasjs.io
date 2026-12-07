@@ -1888,7 +1888,7 @@
 <p class="admonition-title">Tip</p>
 <p>If you only need to run SAS code as yourself (e.g. <code>sasjs run</code>), you may not need a client/secret at all - try <a href="/auth/#sasjs-auth-login"><code>sasjs auth login</code></a> first, which works with a regular SAS username and password.</p>
 </div>
-<p>For setting up the client / secret you will need the services of an administrator (a user with admin rights on the physical machine) as they need to query a protected file (the consul token). The client must be created with the 'authorization_code' grant type.  If you are building a standalone application, it is also recommended to increase the expiry period of the refresh token to avoid manual re-authentications.  The default expiry is 24 hours for an access token, and 30 days for a refresh token. This can be extended up to around 60 or 70 years.</p>
+<p>Ask a Viya administrator to register a client and secret with the grant and permissions appropriate to your use. The example below creates an <code>authorization_code</code> client for interactive user authentication. For unattended automation, ask for a client that permits <code>client_credentials</code> instead and see <a href="../auth/#viya-client-credentials">Viya client credentials</a>. Keep the secret in a trusted environment and out of source control.</p>
 <h2 id="viya-2025">Viya 2025<a class="headerlink" href="#viya-2025" title="Permanent link">&para;</a></h2>
 <p>The latest instructions are in <a href="https://developer.sas.com/docs/rest-apis/getting-started/authentication">SAS REST API authentication</a>.  Our recommended approach is to use the browser as follows:</p>
 <ol>
@@ -1935,14 +1935,14 @@
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>run;
 </span></code></pre></div>
 <h2 id="how-does-authentication-token-management-work-with-sas-viya">How Does Authentication / Token Management work with SAS Viya?<a class="headerlink" href="#how-does-authentication-token-management-work-with-sas-viya" title="Permanent link">&para;</a></h2>
-<p>For the client / secret flow (<code>sasjs auth</code>), the CLI will only work with pairs that have the 'authorization_code' grant type.</p>
+<p>For the client / secret flow (<code>sasjs auth</code>), the CLI defaults to the <code>authorization_code</code> grant. It also supports <a href="../auth/#viya-client-credentials">client credentials</a> for unattended authentication as the OAuth client rather than a user.</p>
 <p>Alternatively, <code>sasjs auth login</code> authenticates with a SAS username and password (no client/secret required) using the password grant against the built-in <code>sas.cli</code> public client.  See <a href="/auth/#sasjs-auth-login">sasjs auth</a>.</p>
-<p>Once you provide the client (and secret) to SASjs, either as part of <code>sasjs add</code> or <code>sasjs auth</code> then a URL is presented to which the user must authenticate the CLIENT_ID.</p>
+<p>In the authorisation-code flow, once you provide the client and secret to SASjs, either as part of <code>sasjs add</code> or <code>sasjs auth</code>, a URL is presented at which the user authorises the client.</p>
 <p>Once the user provides the authorisation code, the CLI uses the client / secret / auth code to obtain an ACCESS_TOKEN and REFRESH_TOKEN.</p>
 <p>The ACCESS_TOKEN may then be used for API requests until it expires. On expriy, or getting very close to it, the CLI will use the REFRESH_TOKEN to obtain a fresh ACCESS_TOKEN.</p>
 <p>Once the REFRESH_TOKEN expires, the CLIENT must be re-authenticated using SAS Logon.</p>
 <p>See <a href="https://communities.sas.com/t5/SAS-Communities-Library/Tuning-the-authentication-timeout-for-long-running-jobs/ta-p/834148">Tuning the authentication timeout for long-running jobs</a>.</p>
-<p>The below diagram illustrates this flow, but not precisely - the diagram describes the flow for a deployed application, where the secret can be secured at backend.  In the SASjs CLI case the entire app is frontend (nothing to deploy at backend), and so the SECRET must also be kept on the frontend.</p>
+<p>The diagram below illustrates the authorisation-code flow for a deployed application, not the client-credentials flow. With the CLI, keep the secret in the trusted environment where the CLI runs, not in browser-delivered code.</p>
 <!-- source: https://lucid.app/lucidchart/e5ff1d2a-9d6a-4ae5-a990-a2a036d792f3/edit?page=O3h49Ot7ObFc# -->
 
 <p><img alt="SAS token authentication" decoding="async" height="1300" loading="lazy" src="../img/tokenmanagementsasviya.svg" width="800" /></p>

@@ -1811,7 +1811,7 @@
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── .env.viya      &lt;- values for the `viya` target
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>└── .env.sas9      &lt;- values for the `sas9` target
 </span></code></pre></div>
-<p>Both files are looked for in the current directory, and then in the directory above it. A variable that is already set in the shell wins over the file, so <code>ACCESS_TOKEN=xxx sasjs deploy</code> overrides whatever <code>.env</code> holds.</p>
+<p>Both files are looked for in the current directory, and then in the directory above it. Shell variables take precedence when <code>.env</code> is loaded, but target credential resolution prefers the target's credential store. For a local target that is <code>.env.&lt;target&gt;</code>; for a global target it is the target's <code>authConfig</code> in <code>~/.sasjsrc</code>.</p>
 <p>Neither file belongs in git. <a href="../create/"><code>sasjs create</code></a> and <a href="../init/"><code>sasjs init</code></a> add <code>.env*</code> to the project's <code>.gitignore</code>.</p>
 <h2 id="variables">Variables<a class="headerlink" href="#variables" title="Permanent link">&para;</a></h2>
 <table>
@@ -1837,6 +1837,11 @@
 <td><code>CLIENT</code>, <code>SECRET</code></td>
 <td><code>sasjs add cred</code></td>
 <td>the client/secret used to obtain a Viya token</td>
+</tr>
+<tr>
+<td><code>GRANT_TYPE</code></td>
+<td><code>sasjs add cred</code></td>
+<td>the Viya authentication grant, including <code>client_credentials</code> - see <a href="../auth/#viya-client-credentials">Viya client credentials</a></td>
 </tr>
 <tr>
 <td><code>SAS_USERNAME</code>, <code>SAS_PASSWORD</code></td>
@@ -1866,6 +1871,7 @@
 </tbody>
 </table>
 <p><code>sasjs auth login</code> also reads <code>SAS_USERNAME</code> and <code>SAS_PASSWORD</code> so it can run without prompts in CI, and accepts <code>--password-stdin</code> for the password alone.</p>
+<p>For non-interactive client-credentials setup, supply <code>CLIENT</code> and <code>SECRET</code> together via your CI secret manager. The setup command saves the selected grant and credentials in the target's credential store; see <a href="../auth/#viya-client-credentials">Viya client credentials</a> for the command and security notes.</p>
 <h2 id="logging">Logging<a class="headerlink" href="#logging" title="Permanent link">&para;</a></h2>
 <p><code>VERBOSE=ON</code> (case insensitive) logs a summary of every HTTP request and response, which is what to reach for when a server answers something unexpected. <code>VERBOSE=BLEACHED</code> does the same without the colour codes, for a log you will read later. Anything else, including <code>VERBOSE=OFF</code>, leaves it off.</p>
 <p>Setting <code>LOG_LEVEL=Trace</code> in the same file has the same effect as <code>VERBOSE=ON</code>.</p>

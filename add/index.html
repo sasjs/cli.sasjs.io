@@ -1977,6 +1977,12 @@
 <td>both</td>
 <td>Accept a TLS certificate that cannot be verified - see <a href="#insecure-connections">Insecure connections</a>.</td>
 </tr>
+<tr>
+<td><code>--grant-type</code></td>
+<td></td>
+<td>both</td>
+<td>For Viya, select <code>authorization_code</code> or <code>client_credentials</code>; the default is <code>authorization_code</code>. See <a href="../auth/#viya-client-credentials">Viya client credentials</a>.</td>
+</tr>
 </tbody>
 </table>
 <p><img alt="The sasjs add credential prompts" decoding="async" height="675" loading="lazy" src="../img/sasjsaddcred.webp" width="1200" /></p>
@@ -2015,8 +2021,8 @@
 <p class="admonition-title">Tip</p>
 <p>No client/secret?  If you just need to run code as yourself on a dev/demo estate, you can skip this entirely and use <a href="/auth/#sasjs-auth-login"><code>sasjs auth login</code></a> instead - it authenticates with your regular SAS username and password.</p>
 </div>
-<p>Once you have entered the client and secret, you will be given a link - click this to generate the authorisation code (one time step).</p>
-<p>The token will eventually expire - the majority of commands will show the link again at this point to refresh the token. To avoid this happening in batch, be sure your token remains valid, eg by setting a longer expiry period.</p>
+<p>With the default authorisation-code grant, once you have entered the client and secret, you will be given a link - click this to generate the authorisation code (one time step). For unattended authentication without a browser, select the <a href="../auth/#viya-client-credentials">client-credentials grant</a> instead.</p>
+<p>For the authorisation-code grant, the CLI uses the refresh token when the access token expires. If the refresh token expires too, you will need to authenticate again.</p>
 <script id="asciicast-361849" src="https://asciinema.org/a/361849.js" async></script>
 
 <h3 id="sas-9-specific">SAS 9 Specific<a class="headerlink" href="#sas-9-specific" title="Permanent link">&para;</a></h3>
