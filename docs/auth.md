@@ -19,7 +19,7 @@ The `sasjs auth` command authenticates against a predefined SAS _target_.  The f
 
 The `sasjs auth` command has two modes:
 
-* `sasjs auth` (no subcommand) - an alias for `sasjs add cred` (client/secret + authorisation code flow).  It is integrated also into the `sasjs add` command (for adding a new target).
+* `sasjs auth` (no subcommand) - an alias for `sasjs add cred`. For Viya, choose the default authorisation-code flow or the client-credentials grant. It is also integrated into `sasjs add` (for adding a new target).
 * `sasjs auth login` - authenticate with a regular **SAS username and password**, without needing a registered client/secret (Viya only).  See [below](#sasjs-auth-login).
 
 ## Prerequisites
@@ -38,6 +38,7 @@ sasjs auth [additional arguments]
 Additional arguments may include:
 
 - `--target` (alias `-t`) - the target environment in which to deploy the services. If not specified, the `defaultTarget` will be used, as defined in `sasjsconfig.json`. The target can exist either in the local project configuration or in the global `.sasjsrc` file.
+- `--grant-type` - for a Viya target, select `authorization_code` or `client_credentials`. The default is `authorization_code`.
 - `--insecure` (alias `-i`) - accept a TLS certificate that cannot be verified while obtaining the token, for estates with self-signed certificates or an incomplete chain. It is not saved: later commands still validate the certificate unless the target sets [httpsAgentOptions](/sasjsconfig.html#httpsAgentOptions) - see [TLS Config](#tls-config). Applied from CLI 6.4.6; earlier releases accept the flag and ignore it.
 
 
@@ -55,14 +56,33 @@ The authentication approach taken will depend on the [serverType](/sasjsconfig.h
 
 ### SAS Viya Authentication
 
-There are two ways to authenticate with SAS Viya:
+There are three ways to authenticate with SAS Viya:
 
 1. **`sasjs auth login`** (recommended for developers) - sign in with your regular SAS username and password.  No client/secret is needed.  See [sasjs auth login](#sasjs-auth-login) below.
-2. **`sasjs auth`** (client/secret) - an administrator provides a CLIENT and SECRET with the `authorization_code` grant type.  See [how to obtain a Viya client and secret](/faq/#how-can-i-obtain-a-viya-client-and-secret).  This remains the recommended approach for CI pipelines.
+2. **Authorisation code** - `sasjs auth` uses a registered client and an interactive user authorisation. See [how to obtain a Viya client and secret](/faq/#how-can-i-obtain-a-viya-client-and-secret).
+3. **Client credentials** - `sasjs auth --grant-type client_credentials` uses a registered client identity without an interactive user sign-in. See [client credentials](#viya-client-credentials) below.
 
-After you provide the client / secret, you are given a link which you must click to obtain the authorisation code.  Be sure to select any scopes (such as openid) if presented.
+For the authorisation-code flow, after you provide the client and secret, you are given a link which you must click to obtain the authorisation code. Be sure to select any scopes (such as openid) if presented.
 
-Once you provide the authorisation code, the ACESS_TOKEN and REFRESH_TOKEN are saved and used for further connection requests.  If the ACCESS_TOKEN expires (by default after 12 hours) the REFRESH_TOKEN will be used automatically to update, until it also expires (by default after 30 days).  At this point, you will need to run `sasjs auth` once again.
+Once you provide the authorisation code, the ACCESS_TOKEN and REFRESH_TOKEN are saved and used for further connection requests. If the ACCESS_TOKEN expires (by default after 12 hours) the REFRESH_TOKEN will be used automatically to update it, until it also expires (by default after 30 days). At this point, you will need to run `sasjs auth` once again.
+
+### Viya client credentials
+
+Available from CLI 10.11.0, this grant is intended for unattended automation, including CI pipelines. Ask your Viya administrator for a registered client ID and secret that are allowed to use the `client_credentials` grant and have the permissions needed for the intended operations. An appropriate compute context must also be available for SAS execution.
+
+For an existing Viya target, run:
+
+```bash
+sasjs auth -t viya --grant-type client_credentials
+```
+
+This is equivalent to `sasjs add cred -t viya --grant-type client_credentials`. The CLI prompts for the client ID and secret, obtains a token without a browser or authorisation code, and saves the grant and credentials for subsequent commands. When creating a target interactively, `sasjs add --grant-type client_credentials` selects the same grant for its authentication step.
+
+For non-interactive setup, supply both `CLIENT` and `SECRET` through your CI secret manager as environment variables, then run the same command. The client ID and secret must come from the same source; an incomplete pair is not combined with a different credential store. Do not put secrets in commands, logs or source control.
+
+For local targets the command writes `CLIENT`, `SECRET`, `GRANT_TYPE=client_credentials` and the access token to `.env.<target>`; for global targets it saves them in the target's `authConfig` in `~/.sasjsrc`. Protect these files and do not commit them. The CLI obtains new client tokens as needed rather than relying on a user refresh token.
+
+The token represents the OAuth client, not the person who set it up. Resource permissions and ownership, and the compute run-as identity, depend on the Viya configuration. A client that can obtain a token may still lack access to a folder or compute context; ask your administrator to grant the necessary access.
 
 ### sasjs auth login
 

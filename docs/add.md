@@ -24,6 +24,7 @@ sasjs add cred -t targetname [options]   # add creds for an existing target
 | --- | --- | --- | --- |
 | `--target` | `-t` | `sasjs add cred` | The existing target to add credentials for. |
 | `--insecure` | `-i` | both | Accept a TLS certificate that cannot be verified - see [Insecure connections](#insecure-connections). |
+| `--grant-type` | | both | For Viya, select `authorization_code` or `client_credentials`; the default is `authorization_code`. See [Viya client credentials](auth.md#viya-client-credentials). |
 
 ![The sasjs add credential prompts](img/sasjsaddcred.webp){ width="1200" height="675" loading="lazy" decoding="async" }
 
@@ -79,9 +80,9 @@ If SAS Viya was chosen as the server type you will be prompted for a Viya Client
 !!! tip
     No client/secret?  If you just need to run code as yourself on a dev/demo estate, you can skip this entirely and use [`sasjs auth login`](/auth/#sasjs-auth-login) instead - it authenticates with your regular SAS username and password.
 
-Once you have entered the client and secret, you will be given a link - click this to generate the authorisation code (one time step).
+With the default authorisation-code grant, once you have entered the client and secret, you will be given a link - click this to generate the authorisation code (one time step). For unattended authentication without a browser, select the [client-credentials grant](auth.md#viya-client-credentials) instead.
 
-The token will eventually expire - the majority of commands will show the link again at this point to refresh the token. To avoid this happening in batch, be sure your token remains valid, eg by setting a longer expiry period.
+For the authorisation-code grant, the CLI uses the refresh token when the access token expires. If the refresh token expires too, you will need to authenticate again.
 
 <script id="asciicast-361849" src="https://asciinema.org/a/361849.js" async></script>
 
