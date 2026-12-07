@@ -27,7 +27,7 @@ A diagram of the rules for determining whether a local or remote target is used 
 !!! tip
     If you only need to run SAS code as yourself (e.g. `sasjs run`), you may not need a client/secret at all - try [`sasjs auth login`](/auth/#sasjs-auth-login) first, which works with a regular SAS username and password.
 
-For setting up the client / secret you will need the services of an administrator (a user with admin rights on the physical machine) as they need to query a protected file (the consul token). The client must be created with the 'authorization_code' grant type.  If you are building a standalone application, it is also recommended to increase the expiry period of the refresh token to avoid manual re-authentications.  The default expiry is 24 hours for an access token, and 30 days for a refresh token. This can be extended up to around 60 or 70 years.
+Ask a Viya administrator to register a client and secret with the grant and permissions appropriate to your use. The example below creates an `authorization_code` client for interactive user authentication. For unattended automation, ask for a client that permits `client_credentials` instead and see [Viya client credentials](auth.md#viya-client-credentials). Keep the secret in a trusted environment and out of source control.
 
 ## Viya 2025
 
@@ -94,11 +94,11 @@ run;
 
 ## How Does Authentication / Token Management work with SAS Viya?
 
-For the client / secret flow (`sasjs auth`), the CLI will only work with pairs that have the 'authorization_code' grant type.
+For the client / secret flow (`sasjs auth`), the CLI defaults to the `authorization_code` grant. It also supports [client credentials](auth.md#viya-client-credentials) for unattended authentication as the OAuth client rather than a user.
 
 Alternatively, `sasjs auth login` authenticates with a SAS username and password (no client/secret required) using the password grant against the built-in `sas.cli` public client.  See [sasjs auth](/auth/#sasjs-auth-login).
 
-Once you provide the client (and secret) to SASjs, either as part of `sasjs add` or `sasjs auth` then a URL is presented to which the user must authenticate the CLIENT_ID.
+In the authorisation-code flow, once you provide the client and secret to SASjs, either as part of `sasjs add` or `sasjs auth`, a URL is presented at which the user authorises the client.
 
 Once the user provides the authorisation code, the CLI uses the client / secret / auth code to obtain an ACCESS_TOKEN and REFRESH_TOKEN.
 
@@ -108,7 +108,7 @@ Once the REFRESH_TOKEN expires, the CLIENT must be re-authenticated using SAS Lo
 
 See [Tuning the authentication timeout for long-running jobs](https://communities.sas.com/t5/SAS-Communities-Library/Tuning-the-authentication-timeout-for-long-running-jobs/ta-p/834148).
 
-The below diagram illustrates this flow, but not precisely - the diagram describes the flow for a deployed application, where the secret can be secured at backend.  In the SASjs CLI case the entire app is frontend (nothing to deploy at backend), and so the SECRET must also be kept on the frontend.
+The diagram below illustrates the authorisation-code flow for a deployed application, not the client-credentials flow. With the CLI, keep the secret in the trusted environment where the CLI runs, not in browser-delivered code.
 
 <!-- source: https://lucid.app/lucidchart/e5ff1d2a-9d6a-4ae5-a990-a2a036d792f3/edit?page=O3h49Ot7ObFc# -->
 

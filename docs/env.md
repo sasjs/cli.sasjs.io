@@ -19,7 +19,7 @@ my-project/
 └── .env.sas9      <- values for the `sas9` target
 ```
 
-Both files are looked for in the current directory, and then in the directory above it. A variable that is already set in the shell wins over the file, so `ACCESS_TOKEN=xxx sasjs deploy` overrides whatever `.env` holds.
+Both files are looked for in the current directory, and then in the directory above it. Shell variables take precedence when `.env` is loaded, but target credential resolution prefers the target's credential store. For a local target that is `.env.<target>`; for a global target it is the target's `authConfig` in `~/.sasjsrc`.
 
 Neither file belongs in git. [`sasjs create`](create.md) and [`sasjs init`](init.md) add `.env*` to the project's `.gitignore`.
 
@@ -30,6 +30,7 @@ Neither file belongs in git. [`sasjs create`](create.md) and [`sasjs init`](init
 | `ACCESS_TOKEN` | `sasjs add cred`, `sasjs auth login` | authenticating against Viya and SASjs Server |
 | `REFRESH_TOKEN` | `sasjs add cred`, `sasjs auth login` | refreshing the access token when it expires |
 | `CLIENT`, `SECRET` | `sasjs add cred` | the client/secret used to obtain a Viya token |
+| `GRANT_TYPE` | `sasjs add cred` | the Viya authentication grant, including `client_credentials` - see [Viya client credentials](auth.md#viya-client-credentials) |
 | `SAS_USERNAME`, `SAS_PASSWORD` | `sasjs add cred` (SAS 9) | SAS 9 authentication, and the username/password flow of [`sasjs auth login`](auth.md) |
 | `SASJS_CLIENT` | you | the client id used when signing in to SASjs Server as a non-administrator |
 | `LOG_LEVEL` | you | how much the CLI logs - `Info` by default |
@@ -37,6 +38,8 @@ Neither file belongs in git. [`sasjs create`](create.md) and [`sasjs init`](init
 | `macroCorePath` | you | where to find `@sasjs/core`, overriding the usual search - see [artefacts](artefacts.md) |
 
 `sasjs auth login` also reads `SAS_USERNAME` and `SAS_PASSWORD` so it can run without prompts in CI, and accepts `--password-stdin` for the password alone.
+
+For non-interactive client-credentials setup, supply `CLIENT` and `SECRET` together via your CI secret manager. The setup command saves the selected grant and credentials in the target's credential store; see [Viya client credentials](auth.md#viya-client-credentials) for the command and security notes.
 
 ## Logging
 
